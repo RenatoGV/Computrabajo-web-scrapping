@@ -2,14 +2,12 @@ import re
 import unicodedata
 
 def normalizar(texto: str) -> str:
-    # Normaliza mayúsculas, tildes y espacios para comparar textos
     texto = unicodedata.normalize("NFKD", texto or "")
     texto = "".join(c for c in texto if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", texto).strip().lower()
 
 
 def coincide_filtros(oferta: dict, puesto: str, ubicacion: str, modalidad: str) -> bool:
-    # Comprueba los filtros contra una oferta que ya ha sido extraída
     puesto_normalizado = normalizar(puesto).split()
 
     texto_puesto = normalizar(oferta.get("puesto", "") + " " + oferta.get("descripcion", ""))

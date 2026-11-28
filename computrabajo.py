@@ -21,14 +21,12 @@ HEADERS = {
 
 
 def slug(texto: str) -> str:
-    # Convierte peusto o ubicación a un segmento de URL
     texto = normalizar(texto)
     texto = re.sub(r"[^a-z0-9\s-]", "", texto)
     return re.sub(r"[\s-]+", "-", texto).strip("-")
 
 
 def construir_url(puesto: str, ubicacion: str, modalidad: str) -> str:
-    # Construye la URL inicial de búsqueda de Computrabajo
     puesto_slug = slug(puesto or "software")
 
     if puesto_slug == "software":
@@ -46,12 +44,10 @@ def construir_url(puesto: str, ubicacion: str, modalidad: str) -> str:
     elif modalidad in {"hibrido", "híbrido", "presencial y remoto"}:
         url += "-hibrido"
 
-    # La búsqueda presencial se valida con el dato de cada tarjeta
     return url
 
 
 def extraer_modalidad(box) -> str:
-    # Lee la modalidad mostrada en la tarjeta de resultados
     for etiqueta in box.select("span.dIB.mr10"):
         texto = normalizar(etiqueta.get_text(" ", strip=True))
 
@@ -64,7 +60,6 @@ def extraer_modalidad(box) -> str:
 
 
 def buscar_descripcion_jsonld(dato):
-    # Busca la descripción del puesto de trabajo en datos JSON-LD anidados
     if isinstance(dato, list):
         for elemento in dato:
             descripcion = buscar_descripcion_jsonld(elemento)
@@ -88,7 +83,6 @@ def buscar_descripcion_jsonld(dato):
 
 
 def extraer_descripcion(session: requests.Session, url: str) -> str:
-    # Abre la oferta y devuelve la descripción en texto plano
     respuesta = session.get(url, headers=HEADERS, timeout=20)
     respuesta.raise_for_status()
     soup = BeautifulSoup(respuesta.text, "html.parser")
@@ -110,7 +104,6 @@ def extraer_descripcion(session: requests.Session, url: str) -> str:
 
 
 def extraer_oferta(box, pagina_url: str) -> dict | None:
-    # Lee los campos de una tarjeta de resultados
     titulo = box.select_one("h2 a.js-o-link, a.js-o-link, h2 a")
     if not titulo:
         return None
@@ -143,7 +136,6 @@ def extraer_oferta(box, pagina_url: str) -> dict | None:
 
 
 def siguiente_pagina(soup: BeautifulSoup, pagina_url: str) -> str | None:
-    # Devuelve el enlace siguiente de la paginación
     for enlace in soup.select("a[href]"):
         rel = " ".join(enlace.get("rel", [])).lower()
         etiqueta = " ".join(
@@ -163,13 +155,11 @@ def siguiente_pagina(soup: BeautifulSoup, pagina_url: str) -> str | None:
 
 
 def clave_oferta(url: str) -> str:
-    # Quita el fragmento de una URL para evitar la duplicación de la oferta
     partes = urlsplit(url)
     return urlunsplit((partes.scheme, partes.netloc, partes.path, partes.query, ""))
 
 
 def scrapear_ofertas(puesto: str, ubicacion: str, modalidad: str) -> list[dict]:
-    # Recorre la búsqueda, completa detalles y devuelve ofertas coincidentes
     url_actual = construir_url(puesto, ubicacion, modalidad)
     urls_visitadas = set()
     urls_procesadas = set()
