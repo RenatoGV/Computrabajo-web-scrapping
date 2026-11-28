@@ -9,9 +9,7 @@ CAMPOS_CSV = [
     "url",
 ]
 
-
 def generar_csv(ofertas: list[dict]) -> str:
-    """Convierte una lista de ofertas a CSV compatible con Excel."""
     salida = StringIO(newline="")
     escritor = csv.DictWriter(
         salida,
