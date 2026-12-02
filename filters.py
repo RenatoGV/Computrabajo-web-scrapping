@@ -22,7 +22,7 @@ def coincide_filtros(oferta: dict, puesto: str, ubicacion: str, modalidad: str) 
     if ubicacion and normalizar(ubicacion) not in lugar:
         return False
 
-    if busqueda_normalizada in {"hibrido", "híbrido"}:
+    if busqueda_normalizada == "hibrido":
         busqueda_normalizada = "presencial y remoto"
     elif busqueda_normalizada == "teletrabajo":
         busqueda_normalizada = "remoto"

@@ -1,6 +1,6 @@
 import json
 import re
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -41,7 +41,7 @@ def construir_url(puesto: str, ubicacion: str, modalidad: str) -> str:
     modalidad = normalizar(modalidad)
     if modalidad in {"remoto", "teletrabajo"}:
         url += "-en-remoto"
-    elif modalidad in {"hibrido", "híbrido", "presencial y remoto"}:
+    elif modalidad in {"hibrido", "presencial y remoto"}:
         url += "-hibrido"
 
     return url
@@ -97,10 +97,11 @@ def extraer_descripcion(session: requests.Session, url: str) -> str:
         if descripcion:
             return BeautifulSoup(descripcion, "html.parser").get_text(" ", strip=True)
 
-    etiqueta = soup.select_one(
-        '[itemprop="description"], #p_ofertas, .box_detail'
-    )
-    return etiqueta.get_text(" ", strip=True) if etiqueta else ""
+    etiqueta = soup.select_one('[itemprop="description"], #p_ofertas, .box_detail')
+    if etiqueta:
+        return etiqueta.get_text(" ", strip=True)
+
+    return ""
 
 
 def extraer_oferta(box, pagina_url: str) -> dict | None:
@@ -112,11 +113,10 @@ def extraer_oferta(box, pagina_url: str) -> dict | None:
     empresa_box = box.select_one("p.dFlex.vm_fx.fs16.fc_base.mt5")
     if empresa_box:
         empresa_link = empresa_box.select_one("a.fc_base.t_ellipsis, a")
-        empresa = (
-            empresa_link.get_text(" ", strip=True)
-            if empresa_link
-            else empresa_box.get_text(" ", strip=True)
-        )
+        if empresa_link:
+            empresa = empresa_link.get_text(" ", strip=True)
+        else:
+            empresa = empresa_box.get_text(" ", strip=True)
 
     ubicacion_tag = box.select_one(
         ".fs16.fc_base.mt5:not(.dFlex) span.mr10, "
@@ -126,10 +126,14 @@ def extraer_oferta(box, pagina_url: str) -> dict | None:
     if not href:
         return None
 
+    ubicacion = ""
+    if ubicacion_tag:
+        ubicacion = ubicacion_tag.get_text(" ", strip=True)
+
     return {
         "puesto": titulo.get_text(" ", strip=True),
         "empresa": empresa,
-        "ubicacion": ubicacion_tag.get_text(" ", strip=True) if ubicacion_tag else "",
+        "ubicacion": ubicacion,
         "modalidad": extraer_modalidad(box),
         "url": urljoin(pagina_url, href),
     }
@@ -155,15 +159,17 @@ def siguiente_pagina(soup: BeautifulSoup, pagina_url: str) -> str | None:
 
 
 def clave_oferta(url: str) -> str:
-    partes = urlsplit(url)
-    return urlunsplit((partes.scheme, partes.netloc, partes.path, partes.query, ""))
+    # El fragmento no identifica una oferta distinta
+    return url.split("#", 1)[0]
 
 
 def scrapear_ofertas(puesto: str, ubicacion: str, modalidad: str) -> list[dict]:
     url_actual = construir_url(puesto, ubicacion, modalidad)
+    # Una página visitada impide que la paginación forme un ciclo
     urls_visitadas = set()
+    # Una oferta procesada impide volver a abrirla si aparece en otra página
     urls_procesadas = set()
-    ofertas_por_url = {}
+    ofertas = []
 
     with requests.Session() as session:
         while url_actual and url_actual not in urls_visitadas:
@@ -186,8 +192,7 @@ def scrapear_ofertas(puesto: str, ubicacion: str, modalidad: str) -> list[dict]:
                 oferta["descripcion"] = extraer_descripcion(session, oferta["url"])
 
                 if coincide_filtros(oferta, puesto, ubicacion, modalidad):
-                    ofertas_por_url[clave] = oferta
+                    ofertas.append(oferta)
 
             url_actual = siguiente_pagina(soup, respuesta.url)
-
-    return list(ofertas_por_url.values())
+    return ofertas
