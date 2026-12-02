@@ -460,8 +460,14 @@ with st.sidebar.form("form_filtros"):
 
 if buscar:
     filtros = st.session_state.filtros_aplicados
-    ubicacion_busqueda = "" if filtros["ubicacion"] == "Todos" else filtros["ubicacion"]
-    modalidad_busqueda = "" if filtros["modalidad"] == "Todas" else filtros["modalidad"]
+    ubicacion_busqueda = filtros["ubicacion"]
+    if ubicacion_busqueda == "Todos":
+        ubicacion_busqueda = ""
+
+    modalidad_busqueda = filtros["modalidad"]
+    if modalidad_busqueda == "Todas":
+        modalidad_busqueda = ""
+
     if modalidad_busqueda == "Híbrido":
         modalidad_busqueda = "hibrido"
 
@@ -631,9 +637,12 @@ elif resultados:
             )
 
             with b1:
+                texto_boton = "Cerrar detalles"
+                if not seleccionada:
+                    texto_boton = "👁 Ver detalles"
 
                 if st.button(
-                    "👁 Ver detalles" if not seleccionada else "Cerrar detalles",
+                    texto_boton,
                     key=f"detalle_{i}"
                 ):
 
