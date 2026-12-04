@@ -400,10 +400,14 @@ if "filtros_aplicados" not in st.session_state:
     st.session_state.filtros_aplicados = {
         "palabra": "",
         "ubicacion": "Todos",
-        "modalidad": "Todas"
+        "modalidad": "Todas",
+        "nivel_ingles": "Sin especificar",
+        "nivel_experiencia": "Sin especificar",
     }
 
 st.session_state.filtros_aplicados.setdefault("modalidad", "Todas")
+st.session_state.filtros_aplicados.setdefault("nivel_ingles", "Sin especificar")
+st.session_state.filtros_aplicados.setdefault("nivel_experiencia", "Sin especificar")
 st.session_state.filtros_aplicados.pop("empresa", None)
 if st.session_state.filtros_aplicados.get("ubicacion") == "Todas":
     st.session_state.filtros_aplicados["ubicacion"] = "Todos"
@@ -442,6 +446,16 @@ with st.sidebar.form("form_filtros"):
         ["Todas", "Presencial", "Remoto", "Híbrido"]
     )
 
+    nivel_ingles = st.selectbox(
+        "Nivel de inglés",
+        ["Sin especificar", "Básico", "Medio", "Alto"]
+    )
+
+    nivel_experiencia = st.selectbox(
+        "Nivel de experiencia",
+        ["Sin especificar", "6 meses", "1 año", "2 años", "3 años o más"]
+    )
+
     buscar = st.form_submit_button(
         "🔎 Buscar ofertas",
         use_container_width=True
@@ -452,7 +466,9 @@ with st.sidebar.form("form_filtros"):
         st.session_state.filtros_aplicados = {
             "palabra": palabra,
             "ubicacion": ubicacion,
-            "modalidad": modalidad
+            "modalidad": modalidad,
+            "nivel_ingles": nivel_ingles,
+            "nivel_experiencia": nivel_experiencia,
         }
         st.session_state.oferta_seleccionada = None
         st.session_state.busqueda_realizada = True
@@ -477,6 +493,8 @@ if buscar:
                 puesto=filtros["palabra"] or "software",
                 ubicacion=ubicacion_busqueda,
                 modalidad=modalidad_busqueda,
+                nivel_ingles=filtros["nivel_ingles"],
+                nivel_experiencia=filtros["nivel_experiencia"],
             )
     except Exception as error:
         st.session_state.ofertas = []

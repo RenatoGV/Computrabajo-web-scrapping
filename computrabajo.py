@@ -19,12 +19,10 @@ HEADERS = {
     "Referer": "https://pe.computrabajo.com/",
 }
 
-
 def slug(texto: str) -> str:
     texto = normalizar(texto)
     texto = re.sub(r"[^a-z0-9\s-]", "", texto)
     return re.sub(r"[\s-]+", "-", texto).strip("-")
-
 
 def construir_url(puesto: str, ubicacion: str, modalidad: str) -> str:
     puesto_slug = slug(puesto or "software")
@@ -46,7 +44,6 @@ def construir_url(puesto: str, ubicacion: str, modalidad: str) -> str:
 
     return url
 
-
 def extraer_modalidad(box) -> str:
     for etiqueta in box.select("span.dIB.mr10"):
         texto = normalizar(etiqueta.get_text(" ", strip=True))
@@ -57,7 +54,6 @@ def extraer_modalidad(box) -> str:
             return "Remoto"
 
     return "Presencial"
-
 
 def buscar_descripcion_jsonld(dato):
     if isinstance(dato, list):
@@ -81,7 +77,6 @@ def buscar_descripcion_jsonld(dato):
 
     return ""
 
-
 def extraer_descripcion(session: requests.Session, url: str) -> str:
     respuesta = session.get(url, headers=HEADERS, timeout=20)
     respuesta.raise_for_status()
@@ -102,7 +97,6 @@ def extraer_descripcion(session: requests.Session, url: str) -> str:
         return etiqueta.get_text(" ", strip=True)
 
     return ""
-
 
 def extraer_oferta(box, pagina_url: str) -> dict | None:
     titulo = box.select_one("h2 a.js-o-link, a.js-o-link, h2 a")
@@ -138,7 +132,6 @@ def extraer_oferta(box, pagina_url: str) -> dict | None:
         "url": urljoin(pagina_url, href),
     }
 
-
 def siguiente_pagina(soup: BeautifulSoup, pagina_url: str) -> str | None:
     for enlace in soup.select("a[href]"):
         rel = " ".join(enlace.get("rel", [])).lower()
@@ -157,13 +150,17 @@ def siguiente_pagina(soup: BeautifulSoup, pagina_url: str) -> str | None:
 
     return None
 
-
 def clave_oferta(url: str) -> str:
     # El fragmento no identifica una oferta distinta
     return url.split("#", 1)[0]
 
-
-def scrapear_ofertas(puesto: str, ubicacion: str, modalidad: str) -> list[dict]:
+def scrapear_ofertas(
+    puesto: str,
+    ubicacion: str,
+    modalidad: str,
+    nivel_ingles: str = "",
+    nivel_experiencia: str = "",
+) -> list[dict]:
     url_actual = construir_url(puesto, ubicacion, modalidad)
     # Una página visitada impide que la paginación forme un ciclo
     urls_visitadas = set()
@@ -191,7 +188,7 @@ def scrapear_ofertas(puesto: str, ubicacion: str, modalidad: str) -> list[dict]:
 
                 oferta["descripcion"] = extraer_descripcion(session, oferta["url"])
 
-                if coincide_filtros(oferta, puesto, ubicacion, modalidad):
+                if coincide_filtros(oferta, puesto, ubicacion, modalidad, nivel_ingles, nivel_experiencia):
                     ofertas.append(oferta)
 
             url_actual = siguiente_pagina(soup, respuesta.url)
