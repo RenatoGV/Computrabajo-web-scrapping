@@ -6,18 +6,27 @@ from computrabajo import scrapear_ofertas
 
 SALIDA = Path(__file__).resolve().parent / "data" / "ofertas.json"
 
-
 def guardar_ofertas(ofertas: list[dict]) -> None:
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
     with SALIDA.open("w", encoding="utf-8") as archivo:
         json.dump(ofertas, archivo, ensure_ascii=False, indent=3)
 
-
-def buscar_ofertas(puesto: str = "software", ubicacion: str = "", modalidad: str = "") -> list[dict]:
-    ofertas = scrapear_ofertas(puesto or "software", ubicacion, modalidad)
+def buscar_ofertas(
+    puesto: str = "software",
+    ubicacion: str = "",
+    modalidad: str = "",
+    nivel_ingles: str = "",
+    nivel_experiencia: str = "",
+) -> list[dict]:
+    ofertas = scrapear_ofertas(
+        puesto or "software",
+        ubicacion,
+        modalidad,
+        nivel_ingles,
+        nivel_experiencia,
+    )
     guardar_ofertas(ofertas)
     return ofertas
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Busca ofertas de Computrabajo aplicando filtros.")
@@ -33,7 +42,6 @@ def main() -> None:
     ofertas = buscar_ofertas(args.puesto, args.ubicacion, args.modalidad)
 
     print(f"Se guardaron {len(ofertas)} ofertas en {SALIDA}.")
-
 
 if __name__ == "__main__":
     main()

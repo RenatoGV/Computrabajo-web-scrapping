@@ -1,6 +1,6 @@
 # Buscador de empleos
 
-Aplicación académica en Python que busca ofertas en Computrabajo Perú. Permite filtrar por puesto o palabras clave, departamento y modalidad. La búsqueda recorre las páginas de resultados, abre cada oferta para leer su descripción y muestra las coincidencias en una interfaz web.
+Aplicación académica en Python que busca ofertas en Computrabajo Perú. La interfaz web permite filtrar por puesto o palabras clave, departamento, modalidad, nivel de inglés y experiencia. La búsqueda recorre las páginas de resultados, abre cada oferta para leer su descripción y muestra las coincidencias.
 
 El proyecto tiene dos formas de uso:
 
@@ -38,7 +38,7 @@ Con el entorno virtual activo:
 streamlit run frontend/app.py
 ```
 
-Streamlit mostrará una dirección local en la terminal y abrirá la aplicación en el navegador. En el panel lateral, escribe el puesto o las palabras clave, selecciona un departamento y una modalidad y pulsa **Buscar ofertas**. Si quieres omitir un filtro, elige **Todos** para departamento o **Todas** para modalidad. Si dejas vacío el puesto, la aplicación busca `software` por defecto.
+Streamlit mostrará una dirección local en la terminal y abrirá la aplicación en el navegador. En el panel lateral, escribe el puesto o las palabras clave, selecciona un departamento, modalidad, nivel de inglés y experiencia y pulsa **Buscar ofertas**. Elige **Sin especificar** para omitir los filtros de inglés o experiencia. Si dejas vacío el puesto, la aplicación busca `software` por defecto.
 
 La lista aparece en el área principal. Antes de realizar una búsqueda se muestra un mensaje inicial y el botón **Exportar CSV** está deshabilitado. Después de buscar, el botón descarga las coincidencias de esa búsqueda.
 
@@ -67,6 +67,7 @@ En CMD escribe cada comando en una sola línea. Al terminar se imprime la cantid
 - `--puesto` busca en el título **y** en la descripción de la oferta. Si contiene varias palabras, todas deben aparecer; `python django` requiere que aparezcan ambas.
 - `--ubicacion` busca el texto indicado dentro de la ubicación extraída de la tarjeta. Puede omitirse.
 - `--modalidad` acepta `presencial`, `remoto` o `hibrido`. Puede omitirse. La modalidad se identifica en la etiqueta de la oferta y se comprueba junto con los demás filtros.
+- En la interfaz web también se puede filtrar por inglés (básico, medio o alto) y experiencia (6 meses, 1 año, 2 años o 3 años o más). Se buscan expresiones y sinónimos habituales dentro de la descripción; **Sin especificar** omite cada filtro. Si la descripción menciona inglés sin indicar el nivel, la oferta puede coincidir con cualquiera de los tres niveles. La consola todavía acepta solo puesto, ubicación y modalidad.
 
 La interfaz web ofrece los departamentos del Perú como opciones de ubicación. La consola acepta texto libre.
 
