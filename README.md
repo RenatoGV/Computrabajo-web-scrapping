@@ -80,7 +80,12 @@ La interfaz web ofrece los departamentos del Perú como opciones de ubicación. 
 5. El scraper devuelve la lista y guarda una copia en `data/ofertas.json`.
 6. La interfaz presenta la lista en memoria; `exportar.py` puede convertirla en un CSV descargable.
 
-La guía detallada del scraper está en [docs/scraper.md](docs/scraper.md). La interfaz y la exportación tienen sus propias guías: [docs/frontend.md](docs/frontend.md) y [docs/exportar.md](docs/exportar.md).
+Las guías para estudiantes incluyen ejemplos de cada módulo.
+
+- [Interfaz web](docs/frontend.md)
+- [Extracción de ofertas de Computrabajo](docs/computrabajo.md)
+- [Exportación a CSV](docs/exportar.md)
+- [Coordinación de la búsqueda, consola y guardado en JSON](docs/scraper.md)
 
 ## Imports usados en el proyecto
 
@@ -134,9 +139,10 @@ buscador-empleos/
 ├── frontend/
 │   └── app.py            # Interfaz web de Streamlit
 ├── docs/
-│   ├── scraper.md        # Guía de scraper.py, computrabajo.py y filters.py
+│   ├── computrabajo.md   # Guía de la extracción de ofertas
+│   ├── exportar.md       # Guía del archivo CSV
 │   ├── frontend.md       # Guía de la interfaz web
-│   └── exportar.md       # Guía del archivo CSV
+│   └── scraper.md        # Guía de la búsqueda, consola y guardado en JSON
 └── data/
     ├── .gitkeep          # Mantiene la carpeta vacía en Git
     └── ofertas.json      # Última búsqueda; generado localmente e ignorado por Git
