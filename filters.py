@@ -52,7 +52,6 @@ def coincide_nivel_ingles(descripcion: str, nivel: str) -> bool:
     texto = normalizar(descripcion)
     niveles_encontrados = set()
 
-    # Compara el nivel en la misma oración que menciona inglés
     for oracion in re.split(r"[.!?;\n]+", texto):
         if "ingles" not in oracion and "english" not in oracion:
             continue
@@ -64,7 +63,6 @@ def coincide_nivel_ingles(descripcion: str, nivel: str) -> bool:
             ):
                 niveles_encontrados.add(nivel_detectado)
 
-    # Si se menciona inglés sin indicar el nivel, no se descarta la oferta
     return not niveles_encontrados or nivel in niveles_encontrados
 
 def coincide_nivel_experiencia(descripcion: str, nivel: str) -> bool:

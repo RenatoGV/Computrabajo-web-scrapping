@@ -151,7 +151,6 @@ def siguiente_pagina(soup: BeautifulSoup, pagina_url: str) -> str | None:
     return None
 
 def clave_oferta(url: str) -> str:
-    # El fragmento no identifica una oferta distinta
     return url.split("#", 1)[0]
 
 def scrapear_ofertas(
@@ -162,9 +161,7 @@ def scrapear_ofertas(
     nivel_experiencia: str = "",
 ) -> list[dict]:
     url_actual = construir_url(puesto, ubicacion, modalidad)
-    # Una página visitada impide que la paginación forme un ciclo
     urls_visitadas = set()
-    # Una oferta procesada impide volver a abrirla si aparece en otra página
     urls_procesadas = set()
     ofertas = []
 
